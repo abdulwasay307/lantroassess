@@ -31,8 +31,9 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Mount API routes at /api (Vercel Services routePrefix is also /api)
-const mountApiRoutes = (prefix) => {
+// Vercel Services strips the /api routePrefix before the request hits Express.
+// Local dev receives the full path /api/... via the Vite proxy.
+const mountApiRoutes = (prefix = '') => {
   app.use(`${prefix}/auth`, authRoutes);
   app.use(`${prefix}/admin`, adminRoutes);
   app.use(`${prefix}/candidate`, candidateRoutes);
@@ -41,16 +42,16 @@ const mountApiRoutes = (prefix) => {
   });
 };
 
-mountApiRoutes('/api');
-// Backward compatibility if an older deployment still routes via /_/backend
-mountApiRoutes('/_/backend/api');
+mountApiRoutes('/api'); // local dev: /api/auth/...
+mountApiRoutes('');     // vercel:    /auth/...   (after /api prefix is stripped)
 
 // Serve frontend in production mode
 const frontendDistPath = path.join(__dirname, '../../frontend/dist');
 app.use(express.static(frontendDistPath));
 
 app.get('*', (req, res, next) => {
-  if (req.path.startsWith('/api') || req.path.startsWith('/_/backend')) {
+  const apiPaths = ['/api', '/auth', '/admin', '/candidate', '/health'];
+  if (apiPaths.some((p) => req.path === p || req.path.startsWith(`${p}/`))) {
     return next();
   }
   res.sendFile(path.join(frontendDistPath, 'index.html'));
