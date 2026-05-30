@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import AdminSidebar from '../components/AdminSidebar';
 import { useToast } from '../components/Toast';
 import './ProblemManagement.css';
+import { apiUrl } from '../utils/api';
 
 export default function ProblemManagement() {
   const navigate = useNavigate();
@@ -34,7 +35,7 @@ export default function ProblemManagement() {
 
   const fetchProblems = async () => {
     try {
-      const res = await fetch('/api/admin/problems', {
+      const res = await fetch(apiUrl('/api/admin/problems'), {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -79,7 +80,7 @@ export default function ProblemManagement() {
   const handleEditClick = async (probId) => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/admin/problems/${probId}`, {
+      const res = await fetch(apiUrl(`/api/admin/problems/${probId}`), {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -114,7 +115,7 @@ export default function ProblemManagement() {
   const handleDelete = async (probId) => {
     if (!window.confirm('Are you sure you want to delete this problem from the library?')) return;
     try {
-      const res = await fetch(`/api/admin/problems/${probId}`, {
+      const res = await fetch(apiUrl(`/api/admin/problems/${probId}`), {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -149,8 +150,8 @@ export default function ProblemManagement() {
 
     const method = editingId ? 'PUT' : 'POST';
     const url = editingId 
-      ? `/api/admin/problems/${editingId}`
-      : '/api/admin/problems';
+      ? apiUrl(`/api/admin/problems/${editingId}`)
+      : apiUrl('/api/admin/problems');
 
     try {
       const res = await fetch(url, {

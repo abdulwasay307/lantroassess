@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import AdminSidebar from '../components/AdminSidebar';
 import { useToast } from '../components/Toast';
 import './ResultsAnalytics.css';
+import { apiUrl } from '../utils/api';
 
 export default function ResultsAnalytics() {
   const navigate = useNavigate();
@@ -19,7 +20,7 @@ export default function ResultsAnalytics() {
     try {
       const headers = { 'Authorization': `Bearer ${token}` };
       
-      const testsRes = await fetch('/api/admin/tests', { headers });
+      const testsRes = await fetch(apiUrl('/api/admin/tests'), { headers });
       const testsData = await testsRes.json();
       setTests(testsData);
 
@@ -31,7 +32,7 @@ export default function ResultsAnalytics() {
       }
 
       if (tId) {
-        const cRes = await fetch(`/api/admin/tests/${tId}/export`, { headers });
+        const cRes = await fetch(apiUrl(`/api/admin/tests/${tId}/export`), { headers });
         const cData = await cRes.json();
         setCandidates(cData);
       }

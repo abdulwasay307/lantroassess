@@ -5,6 +5,7 @@ import SplitPane from '../components/SplitPane';
 import WebcamPlaceholder from '../components/WebcamPlaceholder';
 import { useToast } from '../components/Toast';
 import './CodingWorkspace.css';
+import { apiUrl } from '../utils/api';
 
 // Fetch wrapper with a configurable timeout (default 90 seconds for code execution)
 const fetchWithTimeout = (url, options = {}, timeoutMs = 90000) => {
@@ -67,7 +68,7 @@ export default function CodingWorkspace() {
   useEffect(() => {
     async function loadTest() {
       try {
-        const res = await fetch('/api/candidate/test-state', {
+        const res = await fetch(apiUrl('/api/candidate/test-state'), {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await res.json();
@@ -198,7 +199,7 @@ export default function CodingWorkspace() {
   // Trigger violation log in backend
   const triggerViolation = async (type, description) => {
     try {
-      const res = await fetch('/api/candidate/log-violation', {
+      const res = await fetch(apiUrl('/api/candidate/log-violation'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -239,7 +240,7 @@ export default function CodingWorkspace() {
       setActiveProblem(problemSummary);
       setExecResult(null);
 
-      const res = await fetch(`/api/candidate/problems/${problemId}`, {
+      const res = await fetch(apiUrl(`/api/candidate/problems/${problemId}`), {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -269,7 +270,7 @@ export default function CodingWorkspace() {
 
   const fetchHistory = async (problemId) => {
     try {
-      const res = await fetch(`/api/candidate/my-submissions?problemId=${problemId}`, {
+      const res = await fetch(apiUrl(`/api/candidate/my-submissions?problemId=${problemId}`), {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -310,7 +311,7 @@ export default function CodingWorkspace() {
 
     saveTimeoutRef.current = setTimeout(async () => {
       try {
-        await fetch('/api/candidate/autosave', {
+        await fetch(apiUrl('/api/candidate/autosave'), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -353,7 +354,7 @@ export default function CodingWorkspace() {
 
     // If using custom inputs, we send custom runner commands (for the sake of this platform, we support verifying on the visible samples)
     try {
-      const res = await fetchWithTimeout('/api/candidate/run', {
+      const res = await fetchWithTimeout(apiUrl('/api/candidate/run'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -392,7 +393,7 @@ export default function CodingWorkspace() {
     };
 
     try {
-      const res = await fetchWithTimeout('/api/candidate/submit', {
+      const res = await fetchWithTimeout(apiUrl('/api/candidate/submit'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -445,7 +446,7 @@ export default function CodingWorkspace() {
     if (!window.confirm('Are you absolutely sure you want to end your test? This will submit all code drafts for evaluation and close your session.')) return;
     
     try {
-      const res = await fetch('/api/candidate/submit-test', {
+      const res = await fetch(apiUrl('/api/candidate/submit-test'), {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -462,7 +463,7 @@ export default function CodingWorkspace() {
 
   const handleAutoSubmitTest = async () => {
     try {
-      await fetch('/api/candidate/submit-test', {
+      await fetch(apiUrl('/api/candidate/submit-test'), {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });

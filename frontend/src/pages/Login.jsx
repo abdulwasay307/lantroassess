@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '../components/Toast';
+import { apiUrl } from '../utils/api';
 import './Login.css';
 
 export default function Login() {
@@ -23,7 +24,7 @@ export default function Login() {
     e.preventDefault();
     setLoading(true);
 
-    const baseUrl = '/api';
+    const baseUrl = apiUrl('/api');
 
     try {
       if (isAdmin) {

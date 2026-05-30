@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../components/Toast';
 import './SubmissionResults.css';
+import { apiUrl } from '../utils/api';
 
 export default function SubmissionResults() {
   const navigate = useNavigate();
@@ -28,7 +29,7 @@ export default function SubmissionResults() {
     async function fetchFinalResult() {
       try {
         // Use /final-score which works even after test is marked completed
-        const res = await fetch('/api/candidate/final-score', {
+        const res = await fetch(apiUrl('/api/candidate/final-score'), {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await res.json();

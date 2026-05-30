@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminSidebar from '../components/AdminSidebar';
 import { useToast } from '../components/Toast';
+import { apiUrl } from '../utils/api';
 import './AdminDashboard.css';
 
 export default function AdminDashboard() {
@@ -20,7 +21,7 @@ export default function AdminDashboard() {
 
     async function fetchAnalytics() {
       try {
-        const res = await fetch('/api/admin/analytics', {
+        const res = await fetch(apiUrl('/api/admin/analytics'), {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await res.json();

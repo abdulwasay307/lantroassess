@@ -4,6 +4,7 @@ import Editor from '@monaco-editor/react';
 import AdminSidebar from '../components/AdminSidebar';
 import { useToast } from '../components/Toast';
 import './CandidateMonitoring.css';
+import { apiUrl } from '../utils/api';
 
 export default function CandidateMonitoring() {
   const navigate = useNavigate();
@@ -43,15 +44,15 @@ export default function CandidateMonitoring() {
     try {
       const headers = { 'Authorization': `Bearer ${token}` };
       
-      const testsRes = await fetch('/api/admin/tests', { headers });
+      const testsRes = await fetch(apiUrl('/api/admin/tests'), { headers });
       const testsData = await testsRes.json();
       setTests(testsData);
 
-      const probsRes = await fetch('/api/admin/problems', { headers });
+      const probsRes = await fetch(apiUrl('/api/admin/problems'), { headers });
       const probsData = await probsRes.json();
       setProblems(probsData);
 
-      const candidatesRes = await fetch('/api/admin/candidates', { headers });
+      const candidatesRes = await fetch(apiUrl('/api/admin/candidates'), { headers });
       const candidatesData = await candidatesRes.json();
       setCandidates(candidatesData);
     } catch (err) {
@@ -79,7 +80,7 @@ export default function CandidateMonitoring() {
     setLoading(true);
     try {
       const headers = { 'Authorization': `Bearer ${token}` };
-      const subRes = await fetch(`/api/admin/candidates/${candidate._id}/submissions`, { headers });
+      const subRes = await fetch(apiUrl(`/api/admin/candidates/${candidate._id}/submissions`), { headers });
       const submissions = await subRes.json();
 
       // Merge current candidate telemetry detail
@@ -98,7 +99,7 @@ export default function CandidateMonitoring() {
   const handleDisqualify = async (candId) => {
     if (!window.confirm('Are you sure you want to disqualify this candidate? This will instantly lock them out of the test.')) return;
     try {
-      const res = await fetch(`/api/admin/candidates/${candId}/disqualify`, {
+      const res = await fetch(apiUrl(`/api/admin/candidates/${candId}/disqualify`), {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -155,7 +156,7 @@ export default function CandidateMonitoring() {
     };
 
     try {
-      const res = await fetch('/api/admin/tests', {
+      const res = await fetch(apiUrl('/api/admin/tests'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -182,7 +183,7 @@ export default function CandidateMonitoring() {
     }
 
     try {
-      const res = await fetch('/api/admin/candidates/invite', {
+      const res = await fetch(apiUrl('/api/admin/candidates/invite'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -437,7 +438,7 @@ export default function CandidateMonitoring() {
                             onClick={async () => {
                               if (!window.confirm(`Delete test "${t.title}"? This will also remove all associated candidates.`)) return;
                               try {
-                                const res = await fetch(`/api/admin/tests/${t._id}`, {
+                                const res = await fetch(apiUrl(`/api/admin/tests/${t._id}`), {
                                   method: 'DELETE',
                                   headers: { 'Authorization': `Bearer ${token}` }
                                 });

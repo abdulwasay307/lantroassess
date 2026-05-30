@@ -31,14 +31,16 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve temp execution files if needed, but the codeRunner takes care of cleanups
+// Vercel Services mounts this app at /_/backend; local dev uses /api directly
+const apiPrefix = process.env.VERCEL === '1' ? '/_/backend/api' : '/api';
+
 // Mount API Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api/candidate', candidateRoutes);
+app.use(`${apiPrefix}/auth`, authRoutes);
+app.use(`${apiPrefix}/admin`, adminRoutes);
+app.use(`${apiPrefix}/candidate`, candidateRoutes);
 
 // Root Endpoint
-app.get('/api/health', (req, res) => {
+app.get(`${apiPrefix}/health`, (req, res) => {
   res.status(200).json({ status: 'ok', timestamp: new Date() });
 });
 

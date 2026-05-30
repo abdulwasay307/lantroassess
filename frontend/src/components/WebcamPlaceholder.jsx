@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './WebcamPlaceholder.css';
+import { apiUrl } from '../utils/api';
 
 const CHUNK_INTERVAL_MS = 5 * 60 * 1000; // Upload a clip every 5 minutes
 
@@ -24,7 +25,7 @@ export default function WebcamPlaceholder({ candidateToken }) {
       formData.append('video', blob, 'clip.webm');
       formData.append('durationSeconds', String(durationSeconds));
 
-      const res = await fetch('/api/candidate/upload-proctoring-video', {
+      const res = await fetch(apiUrl('/api/candidate/upload-proctoring-video'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${candidateToken}` },
         body: formData,

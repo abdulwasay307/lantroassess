@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../components/Toast';
 import './Instructions.css';
+import { apiUrl } from '../utils/api';
 
 export default function Instructions() {
   const navigate = useNavigate();
@@ -31,7 +32,7 @@ export default function Instructions() {
 
     async function fetchTestState() {
       try {
-        const res = await fetch('/api/candidate/test-state', {
+        const res = await fetch(apiUrl('/api/candidate/test-state'), {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();

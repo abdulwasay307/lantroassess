@@ -1,19 +1,14 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "experimentalServices": {
     "frontend": {
       "root": "frontend",
       "routePrefix": "/",
-      "framework": "vite",
-      "installCommand": "npm install --legacy-peer-deps"
+      "framework": "vite"
     },
     "backend": {
       "root": "backend",
-      "routePrefix": "/api",
-      "framework": "express",
-      "entrypoint": "src/server.js",
-      "maxDuration": 60,
-      "memory": 1024
+      "routePrefix": "/_/backend",
+      "framework": "express"
     }
   }
 }
