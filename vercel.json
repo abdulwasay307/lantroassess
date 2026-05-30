@@ -3,12 +3,16 @@
     "frontend": {
       "root": "frontend",
       "routePrefix": "/",
-      "framework": "vite"
+      "framework": "vite",
+      "installCommand": "npm install --legacy-peer-deps"
     },
     "backend": {
       "root": "backend",
-      "routePrefix": "/_/backend",
-      "framework": "express"
+      "routePrefix": "/api",
+      "framework": "express",
+      "entrypoint": "src/server.js",
+      "maxDuration": 60,
+      "memory": 1024
     }
   }
 }

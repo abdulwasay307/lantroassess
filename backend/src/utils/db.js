@@ -17,7 +17,10 @@ const connectDB = async () => {
     console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
     console.error(`MongoDB connection error: ${error.message}`);
-    process.exit(1);
+    // Don't kill serverless functions — allow API to respond with errors instead of empty responses
+    if (!process.env.VERCEL) {
+      process.exit(1);
+    }
   }
 };
 

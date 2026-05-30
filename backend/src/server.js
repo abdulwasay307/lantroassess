@@ -31,26 +31,26 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Vercel Services mounts this app at /_/backend; local dev uses /api directly
-const apiPrefix = process.env.VERCEL === '1' ? '/_/backend/api' : '/api';
+// Mount API routes at /api (Vercel Services routePrefix is also /api)
+const mountApiRoutes = (prefix) => {
+  app.use(`${prefix}/auth`, authRoutes);
+  app.use(`${prefix}/admin`, adminRoutes);
+  app.use(`${prefix}/candidate`, candidateRoutes);
+  app.get(`${prefix}/health`, (req, res) => {
+    res.status(200).json({ status: 'ok', timestamp: new Date() });
+  });
+};
 
-// Mount API Routes
-app.use(`${apiPrefix}/auth`, authRoutes);
-app.use(`${apiPrefix}/admin`, adminRoutes);
-app.use(`${apiPrefix}/candidate`, candidateRoutes);
-
-// Root Endpoint
-app.get(`${apiPrefix}/health`, (req, res) => {
-  res.status(200).json({ status: 'ok', timestamp: new Date() });
-});
+mountApiRoutes('/api');
+// Backward compatibility if an older deployment still routes via /_/backend
+mountApiRoutes('/_/backend/api');
 
 // Serve frontend in production mode
 const frontendDistPath = path.join(__dirname, '../../frontend/dist');
 app.use(express.static(frontendDistPath));
 
 app.get('*', (req, res, next) => {
-  // If request is for api, pass it through to let it 404 naturally
-  if (req.path.startsWith('/api')) {
+  if (req.path.startsWith('/api') || req.path.startsWith('/_/backend')) {
     return next();
   }
   res.sendFile(path.join(frontendDistPath, 'index.html'));

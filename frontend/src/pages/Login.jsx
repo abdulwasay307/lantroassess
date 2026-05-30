@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '../components/Toast';
-import { apiUrl } from '../utils/api';
+import { apiUrl, parseJsonResponse } from '../utils/api';
 import './Login.css';
 
 export default function Login() {
@@ -35,7 +35,7 @@ export default function Login() {
           body: JSON.stringify({ email, password }),
         });
 
-        const data = await response.json();
+        const data = await parseJsonResponse(response);
         if (!response.ok) {
           throw new Error(data.message || 'Login failed');
         }
@@ -52,7 +52,7 @@ export default function Login() {
           body: JSON.stringify({ email, token }),
         });
 
-        const data = await response.json();
+        const data = await parseJsonResponse(response);
         if (!response.ok) {
           throw new Error(data.message || 'Authentication failed');
         }
