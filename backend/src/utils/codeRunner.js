@@ -4,7 +4,6 @@ import path from 'path';
 import crypto from 'crypto';
 import vm from 'vm';
 import { fileURLToPath } from 'url';
-import { runCodeViaPiston, isPistonConfigured } from './pistonRunner.js';
 import { runCodeViaJudge0 } from './judge0Runner.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -135,15 +134,12 @@ export async function runCode(code, driver, language, jsonInput, timeoutMs = 300
     }
   }
 
-  // Vercel serverless: no local gcc/g++/python — use VM (JS) or remote execution
+  // Vercel serverless: no local gcc/g++/python — use VM (JS) or Judge0 (other langs)
   if (isVercel()) {
     if (language === 'javascript') {
       return runJavaScriptInVm(code, driver, jsonInput, timeoutMs);
     }
     if (['c', 'cpp', 'python'].includes(language)) {
-      if (isPistonConfigured()) {
-        return runCodeViaPiston(code, driver, language, jsonInput, timeoutMs);
-      }
       return runCodeViaJudge0(code, driver, language, jsonInput, timeoutMs);
     }
     return {
@@ -154,13 +150,11 @@ export async function runCode(code, driver, language, jsonInput, timeoutMs = 300
     };
   }
 
-  // Optional: use Piston locally when PISTON_API_URL is set (USE_PISTON=true)
-  if (process.env.USE_PISTON === 'true' && isPistonConfigured()) {
-    return runCodeViaPiston(code, driver, language, jsonInput, timeoutMs);
-  }
-
   // Optional: use Judge0 locally when USE_JUDGE0=true (no local compilers needed)
   if (process.env.USE_JUDGE0 === 'true') {
+    if (language === 'javascript') {
+      return runJavaScriptInVm(code, driver, jsonInput, timeoutMs);
+    }
     return runCodeViaJudge0(code, driver, language, jsonInput, timeoutMs);
   }
 

@@ -168,7 +168,3 @@ export async function runCodeViaJudge0(code, driver, language, jsonInput, timeou
     executionTime: reportedMs,
   };
 }
-
-export function isJudge0Configured() {
-  return true;
-}
