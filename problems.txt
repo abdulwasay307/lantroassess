@@ -1,0 +1,337 @@
+﻿Problem 1: Phone Keypad Typing Sequence
+Problem Statement
+Given a string consisting of lower case English letters, return the sequence of keypad presses required to type the word on a traditional mobile phone keypad.
+Each key contains multiple letters:
+
+  
+
+To type a letter, press its corresponding key multiple times based on its position on that key.
+For example:
+* a → press 2 once → "2"
+* b → press 2 twice → "22"
+* c → press 2 three times → "222"
+Return the complete sequence for the given word.
+Example 1
+Input
+word = "cat"
+Output
+"22228"
+Explanation
+c -> "222"
+a -> "2"
+t -> "8"
+Result = "22228"
+
+________________
+Example 2
+Input
+word = "dog"
+Output
+"36664"
+Explanation
+d -> "3"
+o -> "666"
+g -> "4"
+Result = "366644"
+
+________________
+Constraints
+* 1 <= word.length <= 10
+* word contains only lowercase English letters.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Problem 2: Substring with Concatenation of All Words
+
+
+Problem Statement
+You are given a string s and an array of strings words. All strings in words have the same length.
+A valid concatenation is a substring formed by joining all the words in any order, using each word exactly once and without any extra characters in between.
+For example, if:
+words = ["ab", "cd", "ef"]
+Then the following are valid concatenations:
+"abcdef"
+"abefcd"
+"cdabef"
+"cdefab"
+"efabcd"
+"efcdab"
+However:
+"acdbef"
+is not valid because it is not formed by concatenating the words in any permutation.
+Return all starting indices in s where a valid concatenation appears.
+The answer can be returned in any order.
+________________
+
+
+Example 1
+Input
+s = "barfoothefoobarman"
+words = ["foo", "bar"]
+Output
+[0, 9]
+Explanation
+* Substring starting at index 0 is "barfoo" → valid concatenation of ["bar", "foo"]
+* Substring starting at index 9 is "foobar" → valid concatenation of ["foo", "bar"]
+________________
+
+
+Example 2
+Input
+s = "wordgoodgoodgoodbestword"
+words = ["word", "good", "best", "word"]
+Output
+[]
+Explanation
+No substring contains all words exactly once.
+________________
+
+
+Example 3
+Input
+s = "barfoofoobarthefoobarman"
+words = ["bar", "foo", "the"]
+Output
+[6, 9, 12]
+Explanation
+* "foobarthe" → permutation of ["foo", "bar", "the"]
+* "barthefoo" → permutation of ["bar", "the", "foo"]
+* "thefoobar" → permutation of ["the", "foo", "bar"]
+________________
+
+
+Constraints
+1 <= s.length <= 10^4
+1 <= words.length <= 5000
+1 <= words[i].length <= 30
+s and words[i] consist only of lowercase English letters.
+
+
+
+
+
+Problem 3: Longest Valid Parentheses
+
+
+Problem Statement
+Given a string s containing only the characters '(' and ')', return the length of the longest valid (well-formed) parentheses substring.
+A valid parentheses substring is a contiguous part of the string where every opening parenthesis has a corresponding closing parenthesis in the correct order.
+________________
+
+
+Example 1
+Input:
+s = "(()"
+Output:
+2
+Explanation:
+The longest valid parentheses substring is "()".
+________________
+
+
+Example 2
+Input:
+s = ")()())"
+Output:
+4
+Explanation:
+The longest valid parentheses substring is "()()".
+________________
+
+
+Example 3
+Input:
+s = ""
+Output:
+0
+
+________________
+Constraints
+* 0 <= s.length <= 3 * 10^4
+* s[i] is either '(' or ')' only.
+
+
+
+
+
+
+
+
+
+
+
+
+Problem 4: Morse Code Translation
+Problem Statement
+Given a string consisting of lowercase English letters, return its Morse code representation.
+Each English letter has a corresponding Morse code sequence.
+  
+
+Return the complete Morse code string separated by spaces.
+________________
+
+
+Example 1
+Input
+word = "cat"
+Output
+"-.-. .- -"
+Explanation
+* c → "-.-."
+* a → ".-"
+* t → "-"
+Result = "-.-. .- -"
+________________
+
+
+Example 2
+Input
+word = "dog"
+Output
+"-.. --- --."
+
+________________
+Constraints
+* 1 <= word.length <= 20
+* word contains only lowercase English letters.
+
+
+
+
+
+
+
+
+
+
+
+
+Problem 5: Longest Balanced Binary Substring
+Problem Statement
+Given a binary string s containing only '0' and '1', return the length of the longest substring where the number of consecutive 0s and consecutive 1s are equal.
+The substring must contain all 0s together followed by all 1s together, or vice versa.
+________________
+
+
+Example 1
+Input
+s = "00110011"
+Output
+4
+Explanation
+The longest balanced substring is "0011" or "1100".
+________________
+
+
+Example 2
+Input
+s = "10101"
+Output
+2
+Explanation
+The longest balanced substring is "10" or "01".
+________________
+
+
+Constraints
+* 1 <= s.length <= 10^5
+* s[i] is either '0' or '1'.
+
+
+
+
+Problem 6: Minimum Additions to Make Parentheses Valid
+Problem Statement
+Given a string s containing only '(' and ')', return the minimum number of parentheses needed to make the string valid.
+A parentheses string is valid if:
+* Every opening bracket has a matching closing bracket.
+* Brackets are properly ordered.
+________________
+
+
+Example 1
+Input
+s = "())"
+Output
+1
+Explanation
+Add one '(' at the beginning or one ')' at the end.
+________________
+
+
+Example 2
+Input
+s = "((("
+Output
+3
+Explanation
+Three ')' are needed.
+________________
+
+
+Constraints
+* 1 <= s.length <= 10^5
+* s[i] is either '(' or ')'.
