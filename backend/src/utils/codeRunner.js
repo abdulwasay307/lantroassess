@@ -2,11 +2,15 @@ import { spawn } from 'child_process';
 import fs from 'fs/promises';
 import path from 'path';
 import crypto from 'crypto';
+import vm from 'vm';
 import { fileURLToPath } from 'url';
+import { runCodeViaPiston, isPistonConfigured } from './pistonRunner.js';
+import { runCodeViaJudge0 } from './judge0Runner.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const TEMP_DIR = process.env.VERCEL === '1' ? '/tmp' : path.join(__dirname, '../../temp');
+const isVercel = () => Boolean(process.env.VERCEL);
+const TEMP_DIR = isVercel() ? '/tmp' : path.join(__dirname, '../../temp');
 
 // Block list of malicious patterns — matched case-sensitively against candidate code only
 const BLOCKED_PATTERNS = {
@@ -46,6 +50,66 @@ async function getPythonCommand() {
   throw new Error('Python is not installed or configured on the system.');
 }
 
+/** Inject stdin JSON directly into the JS driver (Vercel has no reliable child_process). */
+function patchJsDriver(driver, jsonInput) {
+  return driver
+    .replace(/const fs = require\(['"]fs['"]\);\s*/g, '')
+    .replace(/fs\.readFileSync\(0,\s*['"]utf-8['"]\)/g, JSON.stringify(jsonInput));
+}
+
+/** Run JavaScript in an isolated VM — used on Vercel where spawn/gcc/python are unavailable. */
+function runJavaScriptInVm(code, driver, jsonInput, timeoutMs) {
+  const startTime = Date.now();
+  const patchedDriver = patchJsDriver(driver, jsonInput);
+  const fullCode = `${code}\n\n${patchedDriver}`;
+
+  let stdout = '';
+  let stderr = '';
+
+  const sandbox = {
+    console: {
+      log: (...args) => {
+        stdout += args.map(String).join(' ') + '\n';
+      },
+      error: (...args) => {
+        stderr += args.map(String).join(' ') + '\n';
+      },
+    },
+    process: {
+      exit: (code) => {
+        throw new Error(stderr.trim() || `Process exited with code ${code}`);
+      },
+    },
+    require: (mod) => {
+      throw new Error(`Module '${mod}' is not available in the sandbox.`);
+    },
+  };
+
+  try {
+    vm.runInNewContext(fullCode, sandbox, {
+      timeout: timeoutMs,
+      filename: 'candidate-solution.cjs',
+    });
+
+    return {
+      verdict: 'Success',
+      stdout: stdout.trim(),
+      stderr: stderr.trim(),
+      executionTime: Date.now() - startTime,
+    };
+  } catch (error) {
+    const message = error.message || String(error);
+    const timedOut = message.includes('Script execution timed out');
+
+    return {
+      verdict: timedOut ? 'Time Limit Exceeded' : 'Runtime Error',
+      stdout: stdout.trim(),
+      stderr: stderr.trim() || message,
+      executionTime: Date.now() - startTime,
+    };
+  }
+}
+
 /**
  * Runs code locally with timeout and basic security sanitization.
  * 
@@ -69,6 +133,35 @@ export async function runCode(code, driver, language, jsonInput, timeoutMs = 300
         executionTime: 0,
       };
     }
+  }
+
+  // Vercel serverless: no local gcc/g++/python — use VM (JS) or remote execution
+  if (isVercel()) {
+    if (language === 'javascript') {
+      return runJavaScriptInVm(code, driver, jsonInput, timeoutMs);
+    }
+    if (['c', 'cpp', 'python'].includes(language)) {
+      if (isPistonConfigured()) {
+        return runCodeViaPiston(code, driver, language, jsonInput, timeoutMs);
+      }
+      return runCodeViaJudge0(code, driver, language, jsonInput, timeoutMs);
+    }
+    return {
+      verdict: 'Runtime Error',
+      stdout: '',
+      stderr: `Unsupported language: ${language}`,
+      executionTime: 0,
+    };
+  }
+
+  // Optional: use Piston locally when PISTON_API_URL is set (USE_PISTON=true)
+  if (process.env.USE_PISTON === 'true' && isPistonConfigured()) {
+    return runCodeViaPiston(code, driver, language, jsonInput, timeoutMs);
+  }
+
+  // Optional: use Judge0 locally when USE_JUDGE0=true (no local compilers needed)
+  if (process.env.USE_JUDGE0 === 'true') {
+    return runCodeViaJudge0(code, driver, language, jsonInput, timeoutMs);
   }
 
   // Ensure temp dir exists
@@ -106,7 +199,10 @@ export async function runCode(code, driver, language, jsonInput, timeoutMs = 300
 
       const compileExitCode = await new Promise((resolve) => {
         compileProcess.on('close', resolve);
-        compileProcess.on('error', () => resolve(-1));
+        compileProcess.on('error', (err) => {
+          compileStderr = err.message;
+          resolve(-1);
+        });
       });
 
       if (compileExitCode !== 0) {
@@ -115,7 +211,7 @@ export async function runCode(code, driver, language, jsonInput, timeoutMs = 300
         return {
           verdict: 'Compilation Error',
           stdout: '',
-          stderr: compileStderr || 'Compilation failed with unknown error',
+          stderr: compileStderr || `Compiler not available (exit code ${compileExitCode})`,
           executionTime: 0,
         };
       }
